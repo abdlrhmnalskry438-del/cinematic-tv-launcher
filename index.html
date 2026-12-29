@@ -1,4 +1,332 @@
 <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاشة العرض الرئيسية</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --card: #20242e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* القائمة الجانبية */
+    .sidebar {
+      width: 240px;
+      background: var(--panel);
+      padding: 20px 12px;
+      border-left: 1px solid #2a2f3d;
+      flex-shrink: 0;
+    }
+
+    .sidebar h2 {
+      margin: 0 10px 16px;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      color: var(--muted);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--text);
+      background: #232836;
+      border-color: #384158;
+    }
+
+    /* المحتوى الرئيسي */
+    .main {
+      flex: 1;
+      padding: 24px 28px;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 3px solid transparent;
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      outline: none;
+    }
+
+    .card .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* تركيز واضح للريموت ولوحة المفاتيح */
+    .focusable:focus,
+    .focusable.tv-focused {
+      border-color: var(--accent);
+      transform: scale(1.03);
+      background: #272d3b;
+    }
+
+    /* المشغل */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      z-index: 999;
+    }
+
+    .player-overlay.open {
+      display: flex;
+    }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(15, 17, 21, 0.85);
+    }
+
+    .btn {
+      background: #272d3b;
+      color: var(--text);
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="القائمة">
+    <h2>القائمة</h2>
+    <button class="nav-item focusable active" data-section="home">الرئيسية</button>
+    <button class="nav-item focusable" data-section="movies">الأفلام</button>
+    <button class="nav-item focusable" data-section="series">المسلسلات</button>
+    <button class="nav-item focusable" data-section="live">البث المباشر</button>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h1 id="sectionTitle">شاشة العرض الرئيسية</h1>
+      <p id="sectionSubtitle">محتوى مميز هنا — استخدم الأسهم و Enter أو اضغط على العنصر للتشغيل</p>
+    </div>
+    <div class="grid" id="cardsGrid"></div>
+  </main>
+
+  <div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true">
+    <div class="player-bar">
+      <span id="playerTitle">جاري التشغيل</span>
+      <div>
+        <button class="btn" id="fullscreenBtn">ملء الشاشة</button>
+        <button class="btn" id="closePlayerBtn">إغلاق (Esc / Back)</button>
+      </div>
+    </div>
+    <video id="videoPlayer" controls playsinline></video>
+  </div>
+
+  <script>
+    const DATA = {
+      home: [
+        { title: "قناة 1", meta: "بث مباشر • HD", url: "" },
+        { title: "قناة 2", meta: "بث مباشر • HD", url: "" }
+      ],
+      movies: [
+        { title: "فيلم 1", meta: "1080p", url: "" },
+        { title: "فيلم 2", meta: "1080p", url: "" }
+      ],
+      series: [
+        { title: "مسلسل 1 - الحلقة 1", meta: "الموسم 1", url: "" }
+      ],
+      live: [
+        { title: "البث المباشر 1", meta: "مباشر", url: "" }
+      ]
+    };
+
+    const TITLES = {
+      home: ["شاشة العرض الرئيسية", "محتوى مميز هنا"],
+      movies: ["الأفلام", "اختر فيلماً للتشغيل بملء الشاشة"],
+      series: ["المسلسلات", "اختر حلقة للتشغيل"],
+      live: ["البث المباشر", "القنوات المتاحة الآن"]
+    };
+
+    let currentSection = "home";
+    const cardsGrid = document.getElementById("cardsGrid");
+    const playerOverlay = document.getElementById("playerOverlay");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const playerTitle = document.getElementById("playerTitle");
+
+    function renderNav() {
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        const active = btn.dataset.section === currentSection;
+        btn.classList.toggle("active", active);
+        btn.onclick = () => {
+          currentSection = btn.dataset.section;
+          renderNav();
+          renderCards();
+        };
+      });
+    }
+
+    function renderCards() {
+      const [title, subtitle] = TITLES[currentSection];
+      document.getElementById("sectionTitle").textContent = title;
+      document.getElementById("sectionSubtitle").textContent = subtitle;
+
+      cardsGrid.innerHTML = "";
+      (DATA[currentSection] || []).forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card focusable";
+        card.tabIndex = 0;
+        card.innerHTML = `<div class="title">${item.title}</div><div class="meta">${item.meta}</div>`;
+        card.addEventListener("click", () => openAndPlay(item));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openAndPlay(item);
+          }
+        });
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    async function requestFullScreenSafe(el) {
+      try {
+        if (document.fullscreenElement) return;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } catch (_) {
+        // بعض المتصفحات أو أجهزة التلفاز تمنع ملء الشاشة التلقائي بدون إيماءة مباشرة
+      }
+    }
+
+    async function openAndPlay(item) {
+      playerTitle.textContent = item.title;
+      playerOverlay.classList.add("open");
+
+      if (!item.url) {
+        alert("أضف رابط الفيديو أو البث (MP4 / HLS) داخل DATA أولاً.");
+        return;
+      }
+
+      videoPlayer.src = item.url;
+      try {
+        await videoPlayer.play();
+        await requestFullScreenSafe(videoPlayer);
+      } catch (err) {
+        console.warn("تعذر التشغيل التلقائي:", err);
+      }
+    }
+
+    async function closePlayer() {
+      videoPlayer.pause();
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+      playerOverlay.classList.remove("open");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch (_) {}
+      }
+    }
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      requestFullScreenSafe(videoPlayer);
+    });
+    document.getElementById("closePlayerBtn").addEventListener("click", closePlayer);
+
+    // تنقل بسيط بالأسهم للريموت / الكيبورد
+    function getFocusable() {
+      if (playerOverlay.classList.contains("open")) {
+        return Array.from(playerOverlay.querySelectorAll("button, video"));
+      }
+      return Array.from(document.querySelectorAll(".focusable"));
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Backspace" || e.keyCode === 10009) {
+        if (playerOverlay.classList.contains("open")) {
+          e.preventDefault();
+          closePlayer();
+          return;
+        }
+      }
+
+      const list = getFocusable();
+      if (!list.length) return;
+      const idx = list.indexOf(document.activeElement);
+
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        list[(idx + 1) % list.length].focus();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        list[(idx - 1 + list.length) % list.length].focus();
+      }
+    });
+
+    renderNav();
+    renderCards();
+  </script>
+</body>
+</html>
+
 <html lang="ar">
 <head>
     <meta charset="UTF-8">
