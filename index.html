@@ -105,3 +105,24 @@
       });
     });
 </script>
+document.addEventListener('keydown', function(event) {
+    const cards = document.querySelectorAll('.card');
+    if (cards.length === 0) return;
+
+    let currentIndex = Array.from(cards).indexOf(document.activeElement);
+    if (currentIndex === -1) currentIndex = 0;
+
+    switch (event.key) {
+        case 'ArrowRight':
+            currentIndex = (currentIndex + 1) % cards.length;
+            cards[currentIndex].focus();
+            break;
+        case 'ArrowLeft':
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            cards[currentIndex].focus();
+            break;
+        case 'Enter':
+            if (cards[currentIndex]) cards[currentIndex].click();
+            break;
+    }
+});
