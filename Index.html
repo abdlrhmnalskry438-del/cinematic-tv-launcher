@@ -91,9 +91,19 @@
 </html>
 <script>
   fetch('Confi.json')
-    .then(res => res.json()
+    .then(res => res.json())
     .then(data => {
-      document.title = data.name;
+      if (data.name) document.title = data.name;
+      const grid = document.querySelector('.grid');
+      grid.innerHTML = '';
+      data.forEach(ch => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.tabIndex = 0;
+        card.innerHTML = `${ch.name}<video src="${ch.url}" muted></video>`;
+        grid.appendChild(card);
+      });
     });
 </script>
+
 
