@@ -33,20 +33,38 @@
             border-radius: 12px;
             margin-bottom: 30px;
         }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-        }
         .card {
-            background: #262626;
-            height: 150px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
+  background: #262626;
+  height: 150px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.card:focus, .card:hover {
+  transform: scale(1.05);
+  outline: 2px solid #fff;
+}
+
+.card video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.card:focus video, .card:hover video {
+  opacity: 1;
     </style>
 </head>
 <body>
