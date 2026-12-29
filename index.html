@@ -106,9 +106,23 @@
     });
 </script>
 <script>
-document.addEventListener('keydown', function(event) {
-    const cards = document.querySelectorAll('.card');
-    if (cards.length === 0) return;
+ocument.addEventListener('keydown', (e) => {
+  const cards = document.querySelectorAll('.card');
+  if (cards.length === 0) return;
+
+  let currentIndex = Array.from(cards).indexOf(document.activeElement);
+  if (currentIndex === -1) currentIndex = 0;
+
+  if (e.key === 'ArrowRight') {
+    currentIndex = (currentIndex + 1) % cards.length;
+    cards[currentIndex].focus();
+  } else if (e.key === 'ArrowLeft') {
+    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+    cards[currentIndex].focus();
+  } else if (e.key === 'Enter') {
+    cards[currentIndex].click();
+  }
+});
 
     let currentIndex = Array.from(cards).indexOf(document.activeElement);
     if (currentIndex === -1) currentIndex = 0;
