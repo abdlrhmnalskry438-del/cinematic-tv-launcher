@@ -3,116 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشغل أندرويد تي في</title>
+  <title>واجهة تلفاز - قوائم منبثقة وGemini</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --card: #20242e;
-      --text: #f3f4f6;
-      --accent: #3b82f6;
+      --bg: #0c0f14;
+      --surface: rgba(24, 29, 38, 0.88);
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f8;
+      --muted: #a8b0be;
+      --accent: #4da3ff;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
       min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #1b263b, var(--bg) 60%);
+      color: var(--text);
+      padding: 28px;
     }
 
-    .sidebar {
-      width: 240px;
-      background: var(--panel);
-      padding: 20px;
+    /* شريط Gemini العلوي */
+    .gemini-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      margin-bottom: 24px;
     }
 
-    .main {
-      flex: 1;
-      padding: 40px;
+    .gemini-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 20px;
+    .gemini-actions {
+      display: flex;
+      gap: 10px;
     }
 
-    .app-card {
-      background: var(--card);
-      padding: 30px;
-      text-align: center;
+    button {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 15px;
       cursor: pointer;
-      border: 2px solid transparent;
-      transition: 0.2s;
       outline: none;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    .app-card:focus,
-    .app-card:hover {
+    button:focus-visible,
+    .tile:focus-visible {
       border-color: var(--accent);
-      transform: scale(1.05);
+      box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.35);
+      transform: scale(1.03);
     }
 
-    .status {
-      margin-top: 20px;
-      font-size: 14px;
-      opacity: 0.85;
-    }
-  </style>
-</head>
-<body>
-  <aside class="sidebar">
-    <h2>التطبيقات</h2>
-  </aside>
+    /* تخطيط القوائم: صفوف أفقية ضمن شبكة رأسية */
+    .rows
 
-  <main class="main">
-    <div class="grid" id="appGrid">
-      <div class="app-card" tabindex="0" data-intent="intent://#Intent;package=com.google.android.youtube;end">
-        <h3>يوتيوب</h3>
-      </div>
-      <div class="app-card" tabindex="0" data-intent="intent://#Intent;package=com.netflix.ninja;end">
-        <h3>نتفليكس</h3>
-      </div>
-      <div class="app-card" tabindex="0" data-intent="intent://#Intent;action=android.settings.SETTINGS;end">
-        <h3>الإعدادات</h3>
-      </div>
-    </div>
-    <div class="status" id="status"></div>
-  </main>
-
-  <script>
-    const statusEl = document.getElementById('status');
-    const cards = Array.from(document.querySelectorAll('.app-card'));
-
-    function openCard(card) {
-      const intent = card.getAttribute('data-intent');
-      if (!intent) return;
-      statusEl.textContent = 'جاري محاولة الفتح...';
-      window.location.href = intent;
-    }
-
-    cards.forEach((card, index) => {
-      card.addEventListener('click', () => openCard(card));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openCard(card);
-        } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          cards[(index + 1) % cards.length].focus();
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          cards[(index - 1 + cards.length) % cards.length].focus();
-        }
-      });
-    });
-  </script>
-</body>
-</html>
