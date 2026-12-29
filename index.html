@@ -105,10 +105,16 @@
       });
     });
 </script>
-
 .card:hover,
 .card:focus {
   transform: scale(1.05);
   transition: transform 0.2s ease;
+}
+.card:focus {
+  outline: 3px solid #00f0ff;
+  outline-offset: 4px;
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, outline-color 0.2s ease;
 }
 
