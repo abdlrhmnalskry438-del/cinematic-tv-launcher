@@ -107,10 +107,11 @@
 </script>
 <script>
 ocument.addEventListener('keydown', (e) => {
-  const cards = document.querySelectorAll('.card');
+document.addEventListener('keydown', (e) => {
+  const cards = Array.from(document.querySelectorAll('.card'));
   if (cards.length === 0) return;
 
-  let currentIndex = Array.from(cards).indexOf(document.activeElement);
+  let currentIndex = cards.indexOf(document.activeElement);
   if (currentIndex === -1) currentIndex = 0;
 
   if (e.key === 'ArrowRight') {
@@ -124,28 +125,30 @@ ocument.addEventListener('keydown', (e) => {
   }
 });
 
-    let currentIndex = Array.from(cards).indexOf(document.activeElement);
-    if (currentIndex === -1) currentIndex = 0;
-      case 'Enter':
-        if (cards[currentIndex].dataset.url) {
-          window.open(cards[currentIndex].dataset.url, '_blank');
-        }
-        break;
-    }
+let previewTimer = null;
+
+document.querySelectorAll('.card').forEach((card) => {
+  const video = card.querySelector('video');
+
+  card.addEventListener('focus', () => {
+    clearTimeout(previewTimer);
+    if (!video) return;
+
+    video.muted = false;
+    video.currentTime = 0;
+    video.play().catch(() => {});
+
+    previewTimer = setTimeout(() => {
+      video.pause();
+      video.currentTime = 0;
+    }, 5000);
   });
 
+  card.addEventListener('blur', () => {
+    clearTimeout(previewTimer);
+    if (!video) return;
 
-    switch (event.key) {
-        case 'ArrowRight':
-            currentIndex = (currentIndex + 1) % cards.length;
-            cards[currentIndex].focus();
-            break;
-        case 'ArrowLeft':
-            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
-            cards[currentIndex].focus();
-            break;
-        case 'Enter':
-            if (cards[currentIndex]) cards[currentIndex].click();
-            break;
-    }
+    video.pause();
+    video.currentTime = 0;
+  });
 });
