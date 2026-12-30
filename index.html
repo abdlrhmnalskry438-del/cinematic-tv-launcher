@@ -124,23 +124,7 @@
     </div>
   </header>
 
-  <main>
-    <section class="section">
-      <h2>الأفلام</h2>
-      <div class="grid">
-        <button type="button" class="card" onclick="openMovie('فيلم 1', 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4')">فيلم 1</button>
-        <button type="button" class="card" onclick="openMovie('فيلم 2', 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4')">فيلم 2</button>
-      </div>
-    </section>
-
-    <section id="playerBox" class="player-box">
-      <div id="playerTitle" style="margin-bottom:10px;font-weight:700;"></div>
-      <video id="videoPlayer" controls playsinline></video>
-    </section>
-  </main>
-
   <div id="status">جاهز</div>
-
   <script>
     const statusEl = document.getElementById('status');
     const playerBox = document.getElementById('playerBox');
