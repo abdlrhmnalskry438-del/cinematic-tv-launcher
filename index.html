@@ -94,11 +94,6 @@
 
     function openMovie(title, url) {
       playerTitle.textContent = title;
-      videoPlayer.src = url;
-      playerBox.classList.add('active');
-      videoPlayer.play().catch(() => {});
-      statusEl.textContent = 'تشغيل: ' + title;
-    }
   </script>
 </body>
 </html>
