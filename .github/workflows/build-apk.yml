@@ -75,3 +75,12 @@ jobs:
                   minSdk = 21
                   targetSdk = 34
                   version
+                - name: Build Debug APK
+        run: |
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-tv-launcher-debug
+          path: app/build/outputs/apk/debug/*.apk
