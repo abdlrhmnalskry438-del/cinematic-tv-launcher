@@ -3,569 +3,685 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لانشر أندرويد تي في - نسخة متكاملة</title>
+  <title>لانشر أندرويد تي في - السينمائي</title>
   <style>
     :root {
-      --bg: #090b10;
-      --glass: rgba(255, 255, 255, 0.07);
+      --bg-base: #090b10;
+      --glass: rgba(18, 22, 31, 0.72);
       --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-hover: rgba(255, 255, 255, 0.15);
+      --glass-hover: rgba(255, 255, 255, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-glow: rgba(59, 130, 246, 0.45);
-      --radius-card: 20px;
+      --radius-card: 18px;
       --radius-pill: 9999px;
     }
 
-    body.theme-day {
-      --bg: #eef2f6;
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-border: rgba(15, 23, 42, 0.12);
-      --glass-hover: rgba(255, 255, 255, 0.95);
-      --text: #0f172a;
-      --muted: #475569;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: 24px 36px 56px;
-      transition: background-color 0.35s ease, color 0.35s ease;
+      background-color: var(--bg-base);
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* خلفية ألوان متحركة تتغير بروحها */
+    .dynamic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(125deg, #090b10, #131c31, #1e162e, #0d1f26, #090b10);
+      background-size: 400% 400%;
+      animation: ambientShift 18s ease infinite;
+      transition: background 0.5s ease;
+    }
+
+    @keyframes ambientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* الحاوية الرئيسية */
+    .launcher-container {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-height: 100vh;
     }
 
     /* الشريط العلوي */
     .top-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      padding: 12px 20px;
+      gap: 20px;
+      padding: 12px 24px;
       background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-pill);
-      backdrop-filter: blur(18px);
-      margin-bottom: 24px;
     }
 
-    .group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    .pill-btn {
-      display: inline-flex;
+    .nav-links {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      border: 1px solid transparent;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
       background: transparent;
-      color: var(--text);
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .pill-btn:hover, .pill-btn:focus-visible {
-      outline: none;
-      background: var(--glass-hover);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    .meta-badge {
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      font-size: 0.9rem;
+      border: none;
       color: var(--muted);
-    }
-
-    /* شريط البحث + جيمناي */
-    .search-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 32px;
-    }
-
-    .search-box {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 8px 6px 18px;
-      border-radius: var(--radius-pill);
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-    }
-
-    .search-box:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
-
-    .search-input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      padding: 8px 6px;
-    }
-
-    .gemini-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: var(--radius-pill);
-      border: none;
-      background: var(--accent);
-      color: #fff;
+      font-size: 1.05rem;
       font-weight: 600;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
+      transition: all 0.25s ease;
     }
 
-    .gemini-btn:hover, .gemini-btn:focus-visible {
+    .nav-btn.active,
+    .nav-btn:hover,
+    .nav-btn:focus {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.15);
       outline: none;
-      filter: brightness(1.08);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover,
+    .icon-btn:focus {
+      background: var(--glass-hover);
+      transform: scale(1.06);
+      outline: none;
       box-shadow: 0 0 16px var(--accent-glow);
     }
 
-    /* العناوين والشبكات */
-    .section { margin-bottom: 32px; }
-    .section-title {
-      font-size: 1.15rem;
-      color: var(--muted);
-      margin-bottom: 14px;
+    .clock-widget {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      padding-right: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* منطقة البطل (Featured Hero) */
+    .hero-section {
+      background: linear-gradient(90deg, rgba(9, 11, 16, 0.92) 0%, rgba(9, 11, 16, 0.45) 60%, rgba(9, 11, 16, 0.1) 100%),
+                  url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 48px 44px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 290px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    .grid {
+    .hero-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-meta {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #090b10;
+      border: none;
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      transform: scale(1.04);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+      outline: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover,
+    .btn-secondary:focus {
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+    }
+
+    /* الأقسام وصفوف التطبيقات */
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
     }
 
-    .card {
+    .media-card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-card);
-      padding: 22px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      color: var(--text);
-      text-decoration: none;
+      overflow: hidden;
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .card:hover, .card:focus-visible {
-      outline: none;
-      transform: translateY(-4px);
+    .media-card:hover,
+    .media-card:focus {
+      transform: translateY(-6px) scale(1.02);
       border-color: var(--accent);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      outline: none;
     }
 
-    .feed-grid {
+    .media-thumb {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-info {
+      padding: 14px;
+    }
+
+    .media-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .media-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    /* التطبيقات الشائعة */
+    .apps-row {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 18px;
     }
 
-    .feed-card {
-      background: var(--glass);
+    .app-tile {
+      height: 90px;
+      border-radius: var(--radius-card);
       border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 16px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: var(--glass);
     }
 
-    .feed-tag { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+    .app-tile:hover,
+    .app-tile:focus {
+      transform: scale(1.07);
+      border-color: var(--text);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      outline: none;
+    }
 
-    /* نافذة الإعدادات */
-    .modal {
+    /* القوائم المنبثقة (البحث والإعدادات) */
+    .overlay-panel {
       position: fixed;
       inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(10px);
-      z-index: 50;
+      z-index: 100;
       padding: 20px;
     }
 
-    .modal.open { display: flex; }
+    .overlay-panel.active {
+      display: flex;
+    }
 
-    .modal-box {
+    .panel-box {
       width: 100%;
-      max-width: 680px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: var(--bg);
+      max-width: 520px;
+      background: rgba(15, 19, 28, 0.95);
       border: 1px solid var(--glass-border);
       border-radius: 24px;
-      padding: 24px;
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      animation: fadeUp 0.25s ease;
     }
 
-    .modal-head {
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      justify-content: space-between;
+      margin-bottom: 20px;
     }
 
-    .setting-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--glass);
-      margin-bottom: 10px;
+    .panel-title {
+      font-size: 1.35rem;
+      font-weight: 700;
     }
 
-    .input-sm {
-      padding: 7px 12px;
-      border-radius: 10px;
+    .search-input {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-pill);
       border: 1px solid var(--glass-border);
-      background: var(--glass);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
+      font-size: 1.05rem;
+      outline: none;
+      margin-bottom: 14px;
     }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      padding: 10px 16px;
-      border-radius: 12px;
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .setting-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn:hover {
       background: var(--accent);
-      color: #fff;
-      font-size: 0.9rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 100;
+      border-color: var(--accent);
     }
 
-    .toast.show { opacity: 1; }
+    /* وضع السكون (Screensaver) */
+    .screensaver {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .screensaver.active {
+      display: flex;
+    }
+
+    .screensaver-img,
+    .screensaver-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .screensaver-clock {
+      position: relative;
+      z-index: 2;
+      font-size: 5rem;
+      font-weight: 300;
+      text-shadow: 0 6px 30px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+    }
+
+    .screensaver-hint {
+      position: relative;
+      z-index: 2;
+      margin-top: 12px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.75);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 8px 20px;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .launcher-container { padding: 16px; }
+      .hero-title { font-size: 1.9rem; }
+      .hero-section { padding: 28px 22px; min-height: 220px; }
+      .screensaver-clock { font-size: 3.2rem; }
+    }
   </style>
 </head>
 <body>
-  <header class="top-bar">
-    <div class="group">
-      <button class="pill-btn" onclick="notify('حالة الواي فاي: متصل')">واي فاي</button>
-      <button class="pill-btn" onclick="notify('البلوتوث: جاهز للاقتران')">بلوتوث</button>
-      <button class="pill-btn" onclick="notify('تسهيلات الاستخدام: مفعلة')">تسهيلات الاستخدام</button>
-    </div>
-    <div class="group">
-      <span class="meta-badge" id="clockBadge">--:--</span>
-      <span class="meta-badge" id="weatherBadge">21°C • طرابلس</span>
-      <button class="pill-btn" onclick="toggleTheme()" id="themeBtn">الوضع الليلي</button>
-    </div>
-  </header>
 
-  <div class="search-wrap">
-    <div class="search-box">
-      <input id="searchInput" class="search-input" type="search" placeholder="بحث في التطبيقات والمحتوى..." />
-      <button class="gemini-btn" id="geminiBtn" onclick="triggerGemini()" title="تفعيل Gemini">
-        <span>✦ Gemini</span>
-      </button>
+  <!-- خلفية الألوان المتحركة -->
+  <div class="dynamic-bg" id="dynamicBg"></div>
+
+  <div class="launcher-container">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <nav class="nav-links">
+        <button class="nav-btn active">الرئيسية</button>
+        <button class="nav-btn">أفلام</button>
+        <button class="nav-btn">مسلسلات</button>
+        <button class="nav-btn">بث مباشر</button>
+        <button class="nav-btn">التطبيقات</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="openSearchBtn" title="بحث">🔍</button>
+        <button class="icon-btn" id="openSettingsBtn" title="الإعدادات">⚙️</button>
+        <button class="icon-btn" id="triggerSleepBtn" title="وضع السكون">🌙</button>
+        <div class="clock-widget" id="clockDisplay">00:00</div>
+      </div>
+    </header>
+
+    <!-- الواجهة السينمائية الرئيسية -->
+    <section class="hero-section">
+      <h1 class="hero-title">Dune: Part Two</h1>
+      <p class="hero-meta">خيال علمي • مغامرة • 2024 • 2 ساعة و46 دقيقة</p>
+      <div class="hero-actions">
+        <button class="btn-primary">▶ شاهد الآن</button>
+        <button class="btn-secondary">المزيد من المعلومات</button>
+      </div>
+    </section>
+
+    <!-- متابعة المشاهدة -->
+    <section>
+      <h2 class="section-title">متابعة المشاهدة</h2>
+      <div class="cards-grid">
+        <div class="media-card" tabindex="0">
+          <img class="media-thumb" src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80" alt="فيلم" />
+          <div class="media-info">
+            <div class="media-title">Batman</div>
+            <div class="media-sub">متبقي 45 دقيقة</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 65%;"></div></div>
+          </div>
+        </div>
+        <div class="media-card" tabindex="0">
+          <img class="media-thumb" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80" alt="مسلسل" />
+          <div class="media-info">
+            <div class="media-title">Succession</div>
+            <div class="media-sub">الموسم 4 • الحلقة 6</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 40%;"></div></div>
+          </div>
+        </div>
+        <div class="media-card" tabindex="0">
+          <img class="media-thumb" src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?auto=format&fit=crop&w=600&q=80" alt="أنمي" />
+          <div class="media-info">
+            <div class="media-title">Invincible</div>
+            <div class="media-sub">الموسم 2 • الحلقة 4</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 80%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- التطبيقات الشائعة -->
+    <section>
+      <h2 class="section-title">التطبيقات الشائعة</h2>
+      <div class="apps-row">
+        <div class="app-tile" tabindex="0" style="background: rgba(229, 9, 20, 0.25);">NETFLIX</div>
+        <div class="app-tile" tabindex="0" style="background: rgba(255, 0, 0, 0.2);">YouTube</div>
+        <div class="app-tile" tabindex="0" style="background: rgba(0, 168, 225, 0.22);">Prime Video</div>
+        <div class="app-tile" tabindex="0" style="background: rgba(17, 60, 207, 0.25);">Disney+</div>
+        <div class="app-tile" tabindex="0" style="background: rgba(30, 215, 96, 0.2);">Spotify</div>
+        <div class="app-tile" tabindex="0">المزيد +</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة البحث السلسة -->
+  <div class="overlay-panel" id="searchModal">
+    <div class="panel-box">
+      <div class="panel-header">
+        <span class="panel-title">البحث السريع</span>
+        <button class="icon-btn" id="closeSearchBtn">✕</button>
+      </div>
+      <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن فيلم، مسلسل، أو تطبيق..." />
+      <p style="color: var(--muted); font-size: 0.9rem;">اضغط Escape للإغلاق أو ابدأ بالكتابة للبحث الفوري.</p>
     </div>
   </div>
 
-  <!-- التطبيقات الأساسية -->
-  <section class="section">
-    <div class="section-title">
-      <span>التطبيقات</span>
-      <button class="pill-btn" onclick="openSettings()">الإعدادات</button>
-    </div>
-    <div class="grid" id="appsGrid"></div>
-  </section>
-
-  <!-- أقسام ديناميكية تظهر فقط حسب التطبيقات المفعّلة -->
-  <section class="section" id="videoSection" style="display:none;">
-    <div class="section-title"><span>مختارات الفيديو (حسب التطبيقات المثبتة)</span></div>
-    <div class="feed-grid" id="videoFeed"></div>
-  </section>
-
-  <section class="section" id="newsSection" style="display:none;">
-    <div class="section-title"><span>آخر الأخبار (حسب التطبيقات المثبتة)</span></div>
-    <div class="feed-grid" id="newsFeed"></div>
-  </section>
-
-  <!-- نافذة الإعدادات المنفصلة -->
-  <div class="modal" id="settingsModal" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>الإعدادات</h2>
-        <button class="pill-btn" onclick="closeSettings()">إغلاق</button>
+  <!-- نافذة الإعدادات السلسة -->
+  <div class="overlay-panel" id="settingsModal">
+    <div class="panel-box">
+      <div class="panel-header">
+        <span class="panel-title">إعدادات اللانشر</span>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
 
-      <h3 style="margin-bottom:10px; color:var(--accent);">إعدادات اللانشر</h3>
-      <div class="setting-row">
-        <span>الوضع الليلي / النهاري</span>
-        <button class="pill-btn" onclick="toggleTheme()">تبديل</button>
-      </div>
-      <div class="setting-row">
-        <span>الصوت والمؤثرات</span>
-        <button class="pill-btn" onclick="toggleSound()" id="soundBtn">مفعّل</button>
-      </div>
-      <div class="setting-row">
-        <span>الطقس والموقع</span>
-        <div class="group">
-          <input id="cityInput" class="input-sm" value="طرابلس" />
-          <input id="tempInput" class="input-sm" style="width:80px;" value="21°C" />
-          <button class="pill-btn" onclick="saveWeather()">حفظ</button>
+      <div class="setting-item">
+        <div>
+          <div class="setting-label">وضع السكون (فيديو محلي)</div>
+          <div class="setting-desc">اختر مقطع فيديو من جهازك ليشتغل في وضع السكون</div>
         </div>
-      </div>
-      <div class="setting-row">
-        <span>تنسيق الساعة</span>
-        <button class="pill-btn" onclick="toggleClockFormat()" id="clockFormatBtn">24 ساعة</button>
-      </div>
-      <div class="setting-row" style="flex-direction:column; align-items:stretch;">
-        <span style="margin-bottom:8px;">إظهار / إخفاء التطبيقات وتحديد نوعها</span>
-        <div id="appToggles"></div>
+        <label class="toggle-btn">
+          اختر فيديو
+          <input type="file" id="videoFileInput" accept="video/*" style="display:none;" />
+        </label>
       </div>
 
-      <h3 style="margin:18px 0 10px; color:var(--accent);">إعدادات Android TV</h3>
-      <div class="setting-row">
-        <span>رمز قفل الإعدادات</span>
-        <div class="group">
-          <input id="pinInput" class="input-sm" type="password" placeholder="رمز PIN" style="width:110px;" />
-          <button class="pill-btn" onclick="savePin()">تعيين</button>
+      <div class="setting-item">
+        <div>
+          <div class="setting-label">تشغيل وضع السكون الآن</div>
+          <div class="setting-desc">أو اضغط زر الرجوع (Backspace / Esc) في الرئيسية</div>
         </div>
+        <button class="toggle-btn" id="startScreensaverFromSettings">تشغيل</button>
       </div>
-      <div class="setting-row">
-        <span>تسجيل الشاشة</span>
-        <button class="pill-btn" onclick="toggleRecording()" id="recBtn">بدء التسجيل</button>
-      </div>
-      <div class="setting-row">
-        <span>إعدادات النظام الأصلية / خيارات المطور</span>
-        <div class="group">
-          <button class="pill-btn" onclick="notify('فتح إعدادات Android TV الأصلية')">النظام</button>
-          <button class="pill-btn" onclick="notify('فتح خيارات المطور')">المطور</button>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-label">تغيير الخلفية المتحركة</div>
+          <div class="setting-desc">تبديل طيف الألوان السينمائية للواجهة</div>
         </div>
+        <button class="toggle-btn" id="changeThemeBtn">تبديل الألوان</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- شاشة وضع السكون (Screensaver) -->
+  <div class="screensaver" id="screensaverOverlay">
+    <img class="screensaver-img" id="ssImage" src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=80" alt="سكون" />
+    <video class="screensaver-video" id="ssVideo" autoplay loop muted playsinline style="display:none;"></video>
+    <div class="screensaver-clock" id="ssClock">00:00</div>
+    <div class="screensaver-hint">اضغط في أي مكان أو أي زر للعودة للرئيسية</div>
+  </div>
 
   <script>
-    const state = {
-      theme: localStorage.getItem('tv_theme') || 'dark',
-      sound: localStorage.getItem('tv_sound') !== 'off',
-      hour24: localStorage.getItem('tv_h24') !== 'off',
-      city: localStorage.getItem('tv_city') || 'طرابلس',
-      temp: localStorage.getItem('tv_temp') || '21°C',
-      pin: localStorage.getItem('tv_pin') || '',
-      recording: false,
-      apps: JSON.parse(localStorage.getItem('tv_apps') || 'null') || [
-        { id: 'youtube', name: 'يوتيوب', kind: 'video', visible: true },
-        { id: 'netflix', name: 'نتفليكس', kind: 'video', visible: true },
-        { id: 'news', name: 'الأخبار', kind: 'news', visible: true },
-        { id: 'music', name: 'الموسيقى', kind: 'media', visible: true },
-        { id: 'browser', name: 'المتصفح', kind: 'utility', visible: true }
-      ]
-    };
-
-    function saveState() {
-      localStorage.setItem('tv_theme', state.theme);
-      localStorage.setItem('tv_sound', state.sound ? 'on' : 'off');
-      localStorage.setItem('tv_h24', state.hour24 ? 'on' : 'off');
-      localStorage.setItem('tv_city', state.city);
-      localStorage.setItem('tv_temp', state.temp);
-      localStorage.setItem('tv_pin', state.pin);
-      localStorage.setItem('tv_apps', JSON.stringify(state.apps));
-    }
-
-    function notify(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(notify._t);
-      notify._t = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    function applyTheme() {
-      document.body.classList.toggle('theme-day', state.theme === 'day');
-      document.getElementById('themeBtn').textContent = state.theme === 'day' ? 'الوضع النهاري' : 'الوضع الليلي';
-    }
-
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'day' : 'dark';
-      saveState();
-      applyTheme();
-      notify('تم تحديث المظهر');
-    }
-
-    function toggleSound() {
-      state.sound = !state.sound;
-      saveState();
-      document.getElementById('soundBtn').textContent = state.sound ? 'مفعّل' : 'موقوف';
-      notify(state.sound ? 'تم تفعيل الصوت' : 'تم كتم الصوت');
-    }
-
+    // 1. تحديث الساعة
     function updateClock() {
       const now = new Date();
-      document.getElementById('clockBadge').textContent = now.toLocaleTimeString('ar-LY', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: !state.hour24
-      });
+      const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('clockDisplay').textContent = timeStr;
+      document.getElementById('ssClock').textContent = timeStr;
     }
-
-    function toggleClockFormat() {
-      state.hour24 = !state.hour24;
-      saveState();
-      document.getElementById('clockFormatBtn').textContent = state.hour24 ? '24 ساعة' : '12 ساعة';
-      updateClock();
-    }
-
-    function saveWeather() {
-      state.city = document.getElementById('cityInput').value.trim() || 'طرابلس';
-      state.temp = document.getElementById('tempInput').value.trim() || '21°C';
-      saveState();
-      renderWeather();
-      notify('تم حفظ الطقس والموقع');
-    }
-
-    function renderWeather() {
-      document.getElementById('weatherBadge').textContent = `${state.temp} • ${state.city}`;
-      document.getElementById('cityInput').value = state.city;
-      document.getElementById('tempInput').value = state.temp;
-    }
-
-    function savePin() {
-      state.pin = document.getElementById('pinInput').value.trim();
-      saveState();
-      notify(state.pin ? 'تم حفظ رمز القفل' : 'تم إزالة رمز القفل');
-    }
-
-    function toggleRecording() {
-      state.recording = !state.recording;
-      document.getElementById('recBtn').textContent = state.recording ? 'إيقاف التسجيل' : 'بدء التسجيل';
-      notify(state.recording ? 'بدأ تسجيل الشاشة (تجريبي)' : 'تم حفظ تسجيل الشاشة');
-    }
-
-    function renderAppsAndFeeds() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const grid = document.getElementById('appsGrid');
-      const visibleApps = state.apps.filter(a => a.visible && a.name.toLowerCase().includes(query));
-
-      grid.innerHTML = visibleApps.map(app => `
-        <button class="card" onclick="notify('تشغيل ${app.name}')">
-          <strong>${app.name}</strong>
-          <span style="font-size:0.82rem; color:var(--muted);">${app.kind}</span>
-        </button>
-      `).join('');
-
-      const hasVideo = state.apps.some(a => a.visible && a.kind === 'video');
-      const hasNews = state.apps.some(a => a.visible && a.kind === 'news');
-
-      const videoSec = document.getElementById('videoSection');
-      videoSec.style.display = hasVideo ? 'block' : 'none';
-      if (hasVideo) {
-        document.getElementById('videoFeed').innerHTML = [
-          { src: 'يوتيوب', title: 'مراجعة سريعة لأجهزة التلفاز' },
-          { src: 'نتفليكس', title: 'أحدث الإضافات الأسبوعية' }
-        ].map(item => `
-          <div class="feed-card">
-            <span class="feed-tag">${item.src}</span>
-            <strong>${item.title}</strong>
-          </div>
-        `).join('');
-      }
-
-      const newsSec = document.getElementById('newsSection');
-      newsSec.style.display = hasNews ? 'block' : 'none';
-      if (hasNews) {
-        document.getElementById('newsFeed').innerHTML = [
-          { src: 'الأخبار', title: 'ملخص أبرز المستجدات التقنية' },
-          { src: 'الأخبار', title: 'تحديثات الأنظمة والواجهات' }
-        ].map(item => `
-          <div class="feed-card">
-            <span class="feed-tag">${item.src}</span>
-            <strong>${item.title}</strong>
-          </div>
-        `).join('');
-      }
-
-      renderToggles();
-    }
-
-    function renderToggles() {
-      const box = document.getElementById('appToggles');
-      box.innerHTML = state.apps.map((app, i) => `
-        <div class="setting-row" style="margin-bottom:6px;">
-          <span>${app.name}</span>
-          <button class="pill-btn" onclick="toggleApp(${i})">${app.visible ? 'ظاهر' : 'مخفي'}</button>
-        </div>
-      `).join('');
-    }
-
-    function toggleApp(index) {
-      state.apps[index].visible = !state.apps[index].visible;
-      saveState();
-      renderAppsAndFeeds();
-    }
-
-    function openSettings() {
-      if (state.pin) {
-        const entered = prompt('أدخل رمز القفل:');
-        if (entered !== state.pin) return notify('الرمز غير صحيح');
-      }
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function closeSettings() {
-      document.getElementById('settingsModal').classList.remove('open');
-    }
-
-    function triggerGemini() {
-      const q = document.getElementById('searchInput').value.trim();
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!q && SpeechRec) {
-        const rec = new SpeechRec();
-        rec.lang = 'ar';
-        rec.onresult = (e) => {
-          const text = e.results[0][0].transcript;
-          document.getElementById('searchInput').value = text;
-          renderAppsAndFeeds();
-          notify(`Gemini: ${text}`);
-        };
-        rec.start();
-        notify('استمع الآن إلى Gemini...');
-      } else {
-        notify(q ? `إرسال إلى Gemini: "${q}"` : 'تم تفعيل Gemini');
-      }
-    }
-
-    document.getElementById('searchInput').addEventListener('input', renderAppsAndFeeds);
-    document.getElementById('soundBtn').textContent = state.sound ? 'مفعّل' : 'موقوف';
-    document.getElementById('clockFormatBtn').textContent = state.hour24 ? '24 ساعة' : '12 ساعة';
-    applyTheme();
-    renderWeather();
+    setInterval(updateClock, 1000);
     updateClock();
-    setInterval(updateClock, 15000);
-    renderAppsAndFeeds();
-  </script>
-</body>
-</html>
+
+    // 2. القوائم المنبثقة (البحث والإعدادات)
+    const searchModal = document.getElementById('searchModal');
+    const settingsModal = document.getElementById('settingsModal');
+    const searchInput = document.getElementById('searchInput');
+
+    document.getElementById('openSearchBtn').onclick = () => {
+      searchModal.classList.add('active');
+      setTimeout(() => searchInput.focus(), 100);
+    };
+    document.getElementById('closeSearchBtn').onclick = () => searchModal.classList.remove('active');
+
+    document.getElementById('openSettingsBtn').onclick = () => settingsModal.classList.add('active');
+    document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('active');
+
+    // إغلاق النوافذ عند الضغط خارج الصندوق
+    [searchModal, settingsModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('active');
+      });
+    });
+
+    // 3. وضع السكون (Screensaver) والصور المتغيرة + الفيديو المحلي
+    const screensaver = document.getElementById('screensaverOverlay');
+    const ssImage = document.getElementById('ssImage');
+    const ssVideo = document.getElementById('ssVideo');
+    const videoFileInput = document.getElementById('videoFileInput');
+
+    const wallpapers = [
+      'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=80',
+      'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=1920&q=80',
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80'
+    ];
+    let wpIndex = 0;
+    let wpInterval = null;
+    let hasCustomVideo = false;
+
+    function openScreensaver() {
+      searchModal.classList.remove('active');
+      settingsModal.classList.remove('active');
+      screensaver.classList.add('active');
+
+      if (hasCustomVideo) {
+        ssImage.style.display = 'none';
+        ssVideo.style.display = 'block';
+        ssVideo.play();
+      } else {
+        ssVideo.style.display = 'none';
+        ssImage.style.display = 'block';
+        wpInterval = setInterval(() => {
+          wpIndex = (wpIndex + 1) % wallpapers.length;
+          ssImage.src = wallpapers[wpIndex];
+        }, 8000);
+      }
+    }
+
+    function closeScreensaver() {
+      screensaver.classList.remove('active');
+      if (wpInterval) clearInterval(wpInterval);
+      if (hasCustomVideo) ssVideo.pause();
+    }
+
+    document.getElementById('triggerSleepBtn').onclick = openScreensaver;
+    document.getElementById('startScreensaverFromSettings').onclick = openScreensaver;
+    screensaver.onclick = closeScreensaver;
+
+    // اختيار فيديو من الجهاز
+    videoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const videoURL = URL.createObjectURL(file);
+        ssVideo.src = videoURL;
+        hasCustomVideo = true;
+        open
