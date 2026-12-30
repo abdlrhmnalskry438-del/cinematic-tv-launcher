@@ -76,8 +76,6 @@ jobs:
               targetSdk = 34
               versionCode = 1
               versionName = "1.0"
-            }
-          }
           EOF
 
       - name: Upload APK artifact
