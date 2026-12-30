@@ -1,128 +1,690 @@
-package com.cinematic.tvlauncher
-
-import android.app.Activity
-import android.os.Bundle
-import android.view.Gravity
-import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.graphics.Color
-import android.graphics.Typeface
-
-class MainActivity : Activity() {
-
-    private val backgroundColor = Color.rgb(9, 12, 19)
-    private val accentColor = Color.rgb(201, 171, 126)
-    private val textColor = Color.WHITE
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        window.decorView.systemUiVisibility =
-            View.SYSTEM_UI_FLAG_FULLSCREEN or
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(48, 30, 48, 30)
-            setBackgroundColor(backgroundColor)
-        }
-
-        val title = TextView(this).apply {
-            text = "CINEMATIC"
-            textSize = 26f
-            setTextColor(accentColor)
-            typeface = Typeface.DEFAULT_BOLD
-        }
-
-        root.addView(title)
-
-        val subtitle = TextView(this).apply {
-            text = "YOUR HOME. YOUR EXPERIENCE."
-            textSize = 13f
-            setTextColor(textColor)
-            setPadding(0, 18, 0, 30)
-        }
-
-        root.addView(subtitle)
-
-        val appsTitle = TextView(this).apply {
-            text = "MY APPLICATIONS"
-            textSize = 18f
-            setTextColor(textColor)
-            typeface = Typeface.DEFAULT_BOLD
-        }
-
-        root.addView(appsTitle)
-
-        val apps = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 24, 0, 0)
-        }
-
-        val names = listOf(
-            "YouTube",
-            "Netflix",
-            "Settings",
-            "Browser"
-        )
-
-        names.forEach { name ->
-            val item = TextView(this).apply {
-                text = name
-                textSize = 15f
-                gravity = Gravity.CENTER
-                setTextColor(textColor)
-                setPadding(24, 24, 24, 24)
-                isFocusable = true
-                isFocusableInTouchMode = true
-                setBackgroundColor(Color.rgb(30, 36, 48))
-
-                setOnFocusChangeListener { view, focused ->
-                    view.setBackgroundColor(
-                        if (focused) accentColor
-                        else Color.rgb(30, 36, 48)
-                    )
-
-                    setTextColor(
-                        if (focused) backgroundColor
-                        else textColor
-                    )
-                }
-
-                setOnClickListener {
-                    val intent = packageManager
-                        .getLaunchIntentForPackage(
-                            when (name) {
-                                "YouTube" -> "com.google.android.youtube.tv"
-                                "Netflix" -> "com.netflix.ninja"
-                                "Settings" -> "com.android.tv.settings"
-                                else -> "com.android.browser"
-                            }
-                        )
-
-                    if (intent != null) startActivity(intent)
-                }
-            }
-
-            apps.addView(
-                item,
-                LinearLayout.LayoutParams(
-                    180,
-                    100
-                ).apply {
-                    marginEnd = 16
-                }
-            )
-        }
-
-        root.addView(apps)
-
-        setContentView(root)
-        root.post {
-            root.getChildAt(2).requestFocus()
-        }
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لانشر أندرويد تي في - السينمائي</title>
+  <style>
+    :root {
+      --bg-base: #090b10;
+      --glass: rgba(18, 22, 31, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --radius-card: 18px;
+      --radius-pill: 9999px;
+      --font-scale: 1;
     }
-}
+
+    body.high-contrast {
+      --bg-base: #000000;
+      --glass: rgba(0, 0, 0, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.45);
+      --accent: #facc15;
+      --accent-glow: rgba(250, 204, 21, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.42) saturate(1.1);
+      transition: background-image 0.5s ease, filter 0.3s ease;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 75% 25%, rgba(59, 130, 246, 0.14), transparent 50%),
+        linear-gradient(to top, rgba(9, 11, 16, 0.96) 0%, rgba(9, 11, 16, 0.45) 55%, rgba(9, 11, 16, 0.85) 100%);
+    }
+
+    /* شريط علوي ثابت */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      gap: 16px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .focusable {
+      outline: none;
+      border: 2px solid transparent;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .focusable:focus,
+    .focusable.is-focused {
+      transform: scale(1.04);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px var(--accent-glow), 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    .tab-btn {
+      background: var(--glass);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 8px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--glass);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+    }
+
+    .top-clock {
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      min-width: 78px;
+      text-align: center;
+    }
+
+    /* منطقة المحتوى الرئيسية */
+    main {
+      height: calc(100vh - 78px);
+      overflow-y: auto;
+      padding: 6px 40px 44px;
+      scrollbar-width: none;
+    }
+    main::-webkit-scrollbar { display: none; }
+
+    .hero {
+      max-width: 650px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.8vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-desc {
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      max-height: 4.5em;
+      overflow: hidden;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #090b10;
+      border-radius: var(--radius-pill);
+      padding: 10px 22px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary {
+      background: var(--glass);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      backdrop-filter: blur(12px);
+    }
+
+    /* الصفوف الأفقية */
+    .row {
+      margin-bottom: 20px;
+    }
+
+    .row-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+
+    .cards {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 6px 4px 12px;
+      scrollbar-width: none;
+    }
+    .cards::-webkit-scrollbar { display: none; }
+
+    .card {
+      flex: 0 0 240px;
+      height: 132px;
+      border-radius: var(--radius-card);
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      background-size: cover;
+      background-position: center;
+      text-align: right;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.88), transparent 60%);
+      z-index: 0;
+    }
+
+    .card-label {
+      position: relative;
+      z-index: 1;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      z-index: 2;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* اللوحة الجانبية (مثل الصورة: الوقت، التاريخ، الطقس، واي فاي، بلوتوث، صوت، سطوع، تسهيلات الاستخدام) */
+    .side-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(360px, 92vw);
+      background: rgba(12, 16, 24, 0.92);
+      backdrop-filter: blur(22px);
+      border-right: 1px solid var(--glass-border);
+      padding: 22px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      overflow-y: auto;
+    }
+    .side-panel.open {
+      transform: translateX(0);
+    }
+
+    .panel-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .panel-clock {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .panel-date {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .weather-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .weather-temp {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-tile {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .quick-tile.active {
+      background: rgba(59, 130, 246, 0.26);
+      border-color: var(--accent);
+    }
+    .tile-title { font-weight: 700; font-size: 0.9rem; }
+    .tile-sub { color: var(--muted); font-size: 0.78rem; }
+
+    .panel-item {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    /* النوافذ المنبثقة (المشغل + الإعدادات) */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.94);
+      backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      padding: 24px 40px;
+      z-index: 60;
+      gap: 14px;
+    }
+    .modal.open { display: flex; }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .player-box {
+      flex: 1;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--glass-border);
+    }
+    video, iframe { width: 100%; height: 100%; border: 0; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input[type="text"], input[type="url"], select {
+      background: rgba(0,0,0,0.45);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    /* شاشة التوقف / الساعة */
+    .screensaver {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .screensaver.open { display: flex; }
+    .clock-big { font-size: clamp(3rem, 9vw, 7rem); font-weight: 300; }
+    .clock-sub { color: var(--muted); font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div id="bgLayer" class="bg-layer"></div>
+  <div class="bg-vignette"></div>
+
+  <header>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="focusable tab-btn active" data-tab="home">الرئيسية</button>
+      <button class="focusable tab-btn" data-tab="movies">أفلام</button>
+      <button class="focusable tab-btn" data-tab="series">مسلسلات</button>
+      <button class="focusable tab-btn" data-tab="music">الموسيقى</button>
+      <button class="focusable tab-btn" data-tab="live">بث مباشر</button>
+      <button class="focusable tab-btn" data-tab="apps">التطبيقات</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="focusable icon-btn" id="btnSearch">بحث</button>
+      <button class="focusable icon-btn" id="btnGemini">Gemini</button>
+      <button class="focusable icon-btn" id="btnQuickPanel">اللوحة السريعة</button>
+      <span class="top-clock" id="topClock">00:00</span>
+    </div>
+  </header>
+
+  <main id="mainView">
+    <section class="hero">
+      <h1 id="heroTitle">Dune: Part Two</h1>
+      <div class="hero-meta" id="heroMeta">
+        <span>خيال علمي • مغامرة • 2024 • 2س 46د • ★ 8.5</span>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        رحلة بول أتريدس للتحالف مع تشاني والفريمن بينما يواجه المؤامرات على كوكب أراكيس.
+      </p>
+      <div class="hero-actions">
+        <button class="focusable btn-primary" id="btnPlayNow">▶ تشغيل الآن</button>
+        <button class="focusable btn-secondary" id="btnMoreInfo">معلومات أكثر</button>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="row-title">متابعة المشاهدة</div>
+      <div class="cards" id="rowContinue"></div>
+    </section>
+
+    <section class="row">
+      <div class="row-title">الموسيقى</div>
+      <div class="cards" id="rowMusic"></div>
+    </section>
+
+    <section class="row">
+      <div class="row-title">التطبيقات الشائعة</div>
+      <div class="cards" id="rowApps"></div>
+    </section>
+  </main>
+
+  <!-- اللوحة الجانبية (مطابقة لفكرة الصورة) -->
+  <aside class="side-panel" id="sidePanel" aria-label="اللوحة السريعة">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>لوحة التحكم</strong>
+      <button class="focusable icon-btn" id="btnClosePanel">إغلاق</button>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-clock" id="panelClock">00:00</div>
+      <div class="panel-date" id="panelDate">---</div>
+    </div>
+
+    <div class="panel-card weather-row">
+      <div>
+        <div style="font-weight:700;">الطقس</div>
+        <div class="tile-sub" id="weatherLabel">طرابلس • مشمس</div>
+      </div>
+      <div class="weather-temp" id="weatherTemp">24°C</div>
+    </div>
+
+    <div class="quick-grid">
+      <button class="focusable quick-tile active" id="tileWifi">
+        <span class="tile-title">Wi-Fi</span>
+        <span class="tile-sub" id="wifiStatus">متصل</span>
+      </button>
+      <button class="focusable quick-tile active" id="tileBt">
+        <span class="tile-title">Bluetooth</span>
+        <span class="tile-sub" id="btStatus">مفعل</span>
+      </button>
+      <button class="focusable quick-tile" id="tileSound">
+        <span class="tile-title">الصوت</span>
+        <span class="tile-sub" id="soundVal">20%</span>
+      </button>
+      <button class="focusable quick-tile" id="tileBright">
+        <span class="tile-title">السطوع</span>
+        <span class="tile-sub" id="brightVal">85%</span>
+      </button>
+    </div>
+
+    <div class="panel-card">
+      <div class="slider-row">
+        <label style="font-size:0.85rem;">مستوى الصوت</label>
+        <input type="range" id="volumeRange" min="0" max="100" value="20" />
+      </div>
+      <div class="slider-row">
+        <label style="font-size:0.85rem;">مستوى السطوع</label>
+        <input type="range" id="brightRange" min="30" max="100" value="85" />
+      </div>
+    </div>
+
+    <button class="focusable panel-item" id="btnAccessibility">
+      <span>تسهيلات الاستخدام</span>
+      <span id="accStatus" class="tile-sub">عادي</span>
+    </button>
+
+    <button class="focusable panel-item" id="btnSaver">
+      <span>شاشة التوقف (الساعة)</span>
+      <span>›</span>
+    </button>
+
+    <button class="focusable panel-item" id="btnAllSettings">
+      <span>كل الإعدادات</span>
+      <span>›</span>
+    </button>
+
+    <button class="focusable panel-item" id="btnInputSource">
+      <span>مصدر الإدخال (HDMI / AV)</span>
+      <span id="inputLabel" class="tile-sub">HDMI 1</span>
+    </button>
+  </aside>
+
+  <!-- المشغل المدمج -->
+  <div class="modal" id="playerModal">
+    <div class="modal-head">
+      <strong id="playerTitle">المشغل</strong>
+      <div style="display:flex; gap:10px;">
+        <button class="focusable icon-btn" id="btnRecord">تسجيل الشاشة</button>
+        <button class="focusable icon-btn" id="btnClosePlayer">إغلاق</button>
+      </div>
+    </div>
+    <div class="player-box" id="playerBox"></div>
+  </div>
+
+  <!-- الإعدادات الكاملة -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-head">
+      <strong>كل الإعدادات والمصادر</strong>
+      <button class="focusable icon-btn" id="btnCloseSettings">إغلاق</button>
+    </div>
+    <div class="settings-grid">
+      <div class="panel">
+        <h3>إضافة رابط قائمة (JSON / فيديو)</h3>
+        <input type="url" id="feedUrlInput" placeholder="ألصق رابط JSON أو رابط فيديو..." />
+        <button class="focusable btn-primary" id="btnLoadFeed">تحميل المصدر</button>
+      </div>
+      <div class="panel">
+        <h3>الخلفية وشاشة التوقف</h3>
+        <select id="bgModeSelect">
+          <option value="poster">صورة العمل الحالي</option>
+          <option value="custom">صورة مخصصة</option>
+          <option value="clock">ساعة سوداء بسيطة</option>
+        </select>
+        <input type="url" id="customBgInput" placeholder="رابط صورة خلفية..." />
+        <button class="focusable btn-secondary" id="btnSaveBg">حفظ الخلفية</button>
+      </div>
+      <div class="panel">
+        <h3>تسهيلات الاستخدام وحجب الإعلانات</h3>
+        <label><input type="checkbox" id="contrastToggle" /> تباين عالٍ</label>
+        <label><input type="checkbox" id="largeTextToggle" /> تكبير الخط</label>
+        <label><input type="checkbox" id="adGuardToggle" checked /> تفعيل مرشح النوافذ الدعائية (Sandbox)</label>
+        <label><input type="checkbox" id="soundToggle" checked /> صوت تنقل الريموت</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة التوقف / الساعة -->
+  <div class="screensaver" id="screensaver">
+    <div class="clock-big" id="clockBig">00:00</div>
+    <div class="clock-sub" id="clockSub"></div>
+  </div>
+
+  <script>
+    const state = {
+      bgMode: "poster",
+      customBg: "",
+      adGuard: true,
+      sound: true,
+      wifi: true,
+      bt: true,
+      highContrast: false,
+      largeText: false,
+      inputs: ["HDMI 1", "HDMI 2", "AV", "TV"],
+      inputIdx: 0,
+      currentItem: null,
+      recorder: null,
+      chunks: []
+    };
+
+    const items = [
+      {
+        title: "Dune: Part Two",
+        meta: "خيال علمي • 2024 • 2س 46د • ★ 8.5",
+        desc: "رحلة بول أتريدس للتحالف مع تشاني والفريمن في معركة المصير.",
+        img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=80",
+        stream: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        progress: 70
+      },
+      {
+        title: "The Batman",
+        meta: "أكشن • 2022 • 2س 56د • ★ 7.8",
+        desc: "تحقيق مظلم في مدينة غوثام لكشف سلسلة جرائم غامضة.",
+        img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=1200&q=80",
+        stream: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        progress: 45
+      },
+      {
+        title: "Succession",
+        meta: "دراما • S4 E6 • ★ 8.9",
+        desc: "صراع نفوذ داخل إمبراطورية إعلامية كبرى.",
+        img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80",
+        stream: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        progress: 80
+      }
+    ];
+
+    const musicItems = [
+      { title: "قائمة الاسترخاء", meta: "موسيقى • هادئة", desc: "مقطوعات هادئة بدون إعلانات.", img: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1000&q=80", url: "https://music.youtube.com" },
+      { title: "Spotify", meta: "تطبيق موسيقى", desc: "افتح سبوتيفاي مباشرة.", img: "https://images.unsplash.com/photo-1614680376593-902f74cf0d41?auto=format&fit=crop&w=1000&q=80", url: "https://open.spotify.com" },
+      { title: "راديو مباشر", meta: "بث صوتي مباشر", desc: "قنوات موسيقى وبودكاست.", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1000&q=80", url: "https://radio.garden" }
+    ];
+
+    const apps = [
+      { name: "Netflix", url: "https://www.netflix.com", color: "#e50914" },
+      { name: "YouTube", url: "https://www.youtube.com", color: "#ff0000" },
+      { name: "Prime Video", url: "https://www.primevideo.com", color: "#00a8e1" },
+      { name: "Disney+", url: "https://www.disneyplus.com", color: "#113ccf" }
+    ];
+
+    function playClickSound() {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 520;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.045);
+      } catch (_) {}
+    }
+
+    function setHero(item) {
+      state.currentItem = item;
+      document.getElementById("heroTitle").textContent = item.title;
+      document.getElementById("heroMeta").innerHTML = `<span>${item.meta}</span>`;
+      document.getElementById("heroDesc").textContent = item.desc;
+      applyBackground(item.img);
+    }
+
+    function applyBackground(img) {
+      const bg = document
