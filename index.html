@@ -1,25 +1,34 @@
-
-name: Build Cinematic TV Launcher
+name: Build Android TV Launcher APK
 
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Prepare project
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Create Android project
-        shell: bash
-        run: |
-          mkdir -p app/src/main/java/com/cinematic/launcher
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-          cat > settings.gradle.kts <<'EOF'
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v3
+
+      - name: Scaffold Android TV Launcher project
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/java/com/abdlrhmn/tvlauncher
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+
+          cat << 'EOF' > settings.gradle.kts
           pluginManagement {
               repositories {
                   google()
@@ -34,39 +43,49 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "CinematicTVLauncher"
+          rootProject.name = "CineTvLauncher"
           include(":app")
           EOF
 
-          cat > build.gradle.kts <<'EOF'
+          cat << 'EOF' > build.gradle.kts
           plugins {
-              id("com.android.application") version "8.7.3" apply false
-              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
           }
           EOF
 
-          cat > gradle.properties <<'EOF'
+          cat << 'EOF' > gradle.properties
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
           kotlin.code.style=official
           EOF
 
-          cat > app/build.gradle.kts <<'EOF'
+          cat << 'EOF' > app/build.gradle.kts
           plugins {
               id("com.android.application")
               id("org.jetbrains.kotlin.android")
           }
 
           android {
-              namespace = "com.cinematic.launcher"
-              compileSdk = 35
+              namespace = "com.abdlrhmn.tvlauncher"
+              compileSdk = 34
 
               defaultConfig {
-                  applicationId = "com.cinematic.launcher"
-                  minSdk = 23
-                  targetSdk = 28
+                  applicationId = "com.abdlrhmn.tvlauncher"
+                  minSdk = 21
+                  targetSdk = 34
                   versionCode = 1
-                  versionName = "1.0"
+                  versionName = "1.1.0"
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                      proguardFiles(
+                          getDefaultProguardFile("proguard-android-optimize.txt"),
+                          "proguard-rules.pro"
+                      )
+                  }
               }
 
               compileOptions {
@@ -78,255 +97,383 @@ jobs:
                   jvmTarget = "17"
               }
           }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.recyclerview:recyclerview:1.3.2")
+              implementation("com.google.android.material:material:1.12.0")
+          }
           EOF
 
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          touch app/proguard-rules.pro
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-feature android:name="android.software.leanback" android:required="false" />
+              <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
               <queries>
                   <intent>
                       <action android:name="android.intent.action.MAIN" />
                       <category android:name="android.intent.category.LAUNCHER" />
                   </intent>
+                  <intent>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="https" />
+                  </intent>
               </queries>
 
               <application
-                  android:allowBackup="false"
-                  android:label="Cinematic TV"
-                  android:theme="@android:style/Theme.Material.NoActionBar"
-                  android:usesCleartextTraffic="false">
+                  android:allowBackup="true"
+                  android:label="@string/app_name"
+                  android:theme="@style/Theme.CineTvLauncher"
+                  android:banner="@drawable/tv_banner">
 
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
+                      android:launchMode="singleTask"
+                      android:stateNotNeeded="true"
                       android:screenOrientation="landscape">
-
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.HOME" />
                           <category android:name="android.intent.category.DEFAULT" />
-                      </intent-filter>
-
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                       </intent-filter>
                   </activity>
+
+                  <activity
+                      android:name=".PlayerActivity"
+                      android:exported="false"
+                      android:screenOrientation="landscape" />
               </application>
           </manifest>
           EOF
 
-          cat > app/src/main/java/com/cinematic/launcher/MainActivity.kt <<'EOF'
-          package com.cinematic.launcher
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">Cine TV Launcher</string>
+          </resources>
+          EOF
 
-          import android.app.Activity
-          import android.os.Bundle
+          cat << 'EOF' > app/src/main/res/values/styles.xml
+          <resources>
+              <style name="Theme.CineTvLauncher" parent="Theme.Material3.Dark.NoActionBar">
+                  <item name="android:windowBackground">@color/bg_dark</item>
+                  <item name="colorPrimary">@color/accent_blue</item>
+              </style>
+              <color name="bg_dark">#090B10</color>
+              <color name="accent_blue">#3B82F6</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/tv_banner.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#111827" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/card_focus_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1E293B" />
+                      <stroke android:width="3dp" android:color="#FFFFFF" />
+                      <corners android:radius="14dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#12161F" />
+                      <stroke android:width="1dp" android:color="#334155" />
+                      <corners android:radius="14dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/abdlrhmn/tvlauncher/MainActivity.kt
+          package com.abdlrhmn.tvlauncher
+
           import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.content.pm.ResolveInfo
           import android.graphics.Color
+          import android.graphics.drawable.Drawable
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.text.TextClock
           import android.view.Gravity
+          import android.view.KeyEvent
           import android.view.View
+          import android.view.ViewGroup
           import android.widget.Button
+          import android.widget.EditText
+          import android.widget.FrameLayout
+          import android.widget.ImageView
           import android.widget.LinearLayout
-          import android.widget.ScrollView
           import android.widget.TextView
           import android.widget.Toast
+          import androidx.appcompat.app.AlertDialog
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.recyclerview.widget.GridLayoutManager
+          import androidx.recyclerview.widget.RecyclerView
+          import org.json.JSONArray
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import java.util.concurrent.Executors
 
-          class MainActivity : Activity() {
+          data class AppEntry(
+              val label: String,
+              val packageName: String,
+              val icon: Drawable,
+              val isMusic: Boolean = false
+          )
 
-              private lateinit var content: LinearLayout
-              private val backgroundColor = Color.rgb(12, 16, 25)
-              private val cardColor = Color.rgb(29, 37, 51)
-              private val accentColor = Color.rgb(207, 166, 93)
+          data class FeedItem(
+              val title: String,
+              val url: String
+          )
+
+          class MainActivity : AppCompatActivity() {
+
+              private lateinit var rootLayout: LinearLayout
+              private lateinit var overlayRoot: FrameLayout
+              private lateinit var saverOverlay: FrameLayout
+              private lateinit var titleView: TextView
+              private lateinit var sectionLabel: TextView
+              private lateinit var recyclerView: RecyclerView
+              private lateinit var searchInput: EditText
+
+              private var allApps: List<AppEntry> = emptyList()
+              private var currentList: List<AppEntry> = emptyList()
+              private var remoteFeed: List<FeedItem> = emptyList()
+
+              private var highContrast = false
+              private var largeText = false
+              private val ioExecutor = Executors.newSingleThreadExecutor()
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
-                  window.statusBarColor = backgroundColor
-                  window.navigationBarColor = backgroundColor
-                  showHome()
-              }
 
-              private fun makeText(
-                  value: String,
-                  size: Float,
-                  color: Int
-              ): TextView {
-                  return TextView(this).apply {
-                      text = value
-                      textSize = size
-                      setTextColor(color)
-                      gravity = Gravity.CENTER_VERTICAL
-                      setPadding(20, 14, 20, 14)
+                  overlayRoot = FrameLayout(this).apply {
+                      setBackgroundColor(Color.parseColor("#090B10"))
                   }
-              }
 
-              private fun makeButton(
-                  label: String,
-                  action: () -> Unit
-              ): Button {
-                  return Button(this).apply {
-                      text = label
-                      textSize = 17f
+                  rootLayout = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding(36, 24, 36, 24)
+                  }
+
+                  val topBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                      setPadding(0, 0, 0, 14)
+                  }
+
+                  titleView = TextView(this).apply {
+                      text = "Cine TV Launcher"
+                      setTextColor(Color.WHITE)
+                      textSize = 24f
+                  }
+                  topBar.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+                  searchInput = EditText(this).apply {
+                      hint = "بحث..."
+                      setTextColor(Color.WHITE)
+                      setHintTextColor(Color.GRAY)
+                      setBackgroundResource(R.drawable.card_focus_bg)
+                      setPadding(20, 10, 20, 10)
                       isFocusable = true
                       isFocusableInTouchMode = true
+                      setOnEditorActionListener { _, _, _ ->
+                          filterApps(text.toString())
+                          true
+                      }
+                  }
+                  topBar.addView(searchInput, LinearLayout.LayoutParams(250, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                      marginEnd = 10
+                  })
+
+                  val musicBtn = makeActionButton("الموسيقى") { showMusicOnly() }
+                  val allBtn = makeActionButton("الكل") { showAllApps() }
+                  val feedBtn = makeActionButton("JSON") { showFeedDialog() }
+                  val playerBtn = makeActionButton("مشغل") { showStreamDialog() }
+                  val geminiBtn = makeActionButton("Gemini") { openGeminiOrWeb() }
+                  val clockBtn = makeActionButton("الساعة") { toggleSaver(true) }
+                  val accBtn = makeActionButton("تسهيلات") { showAccessibilityDialog() }
+                  val settingsBtn = makeActionButton("إعدادات") { showSystemSettingsDialog() }
+
+                  listOf(musicBtn, allBtn, feedBtn, playerBtn, geminiBtn, clockBtn, accBtn, settingsBtn).forEach {
+                      topBar.addView(it)
+                  }
+
+                  val clock = TextClock(this).apply {
+                      format24Hour = "HH:mm"
+                      format12Hour = "hh:mm a"
                       setTextColor(Color.WHITE)
-                      setBackgroundColor(cardColor)
-                      setOnClickListener { action() }
-                      setPadding(20, 12, 20, 12)
+                      textSize = 18f
+                      setPadding(14, 0, 0, 0)
                   }
-              }
+                  topBar.addView(clock)
+                  rootLayout.addView(topBar)
 
-              private fun base(title: String) {
-                  val root = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      setBackgroundColor(backgroundColor)
-                      setPadding(30, 22, 30, 20)
+                  sectionLabel = TextView(this).apply {
+                      text = "التطبيقات المثبتة"
+                      setTextColor(Color.parseColor("#CBD5E1"))
+                      textSize = 16f
+                      setPadding(4, 0, 4, 10)
                   }
+                  rootLayout.addView(sectionLabel)
 
-                  root.addView(
-                      makeText(title, 30f, Color.WHITE)
-                  )
-
-                  val navigation = LinearLayout(this).apply {
-                      orientation = LinearLayout.HORIZONTAL
+                  recyclerView = RecyclerView(this).apply {
+                      layoutManager = GridLayoutManager(this@MainActivity, 5)
+                      isFocusable = true
+                      descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+                      nextFocusUpId = searchInput.id
                   }
+                  rootLayout.addView(recyclerView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
-                  navigation.addView(makeButton("الرئيسية") { showHome() })
-                  navigation.addView(makeButton("التطبيقات") { showApps() })
-                  navigation.addView(makeButton("الإعدادات") { showSettings() })
+                  overlayRoot.addView(rootLayout)
 
-                  root.addView(navigation)
-
-                  val scroll = ScrollView(this)
-                  content = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      setPadding(0, 18, 0, 20)
+                  saverOverlay = FrameLayout(this).apply {
+                      setBackgroundColor(Color.BLACK)
+                      visibility = View.GONE
+                      isFocusable = true
+                      isFocusableInTouchMode = true
+                      setOnClickListener { toggleSaver(false) }
                   }
-
-                  scroll.addView(content)
-                  root.addView(
-                      scroll,
-                      LinearLayout.LayoutParams(
-                          LinearLayout.LayoutParams.MATCH_PARENT,
-                          0,
-                          1f
-                      )
-                  )
-
-                  setContentView(root)
-              }
-
-              private fun showHome() {
-                  base("CINEMATIC")
-
-                  content.addView(
-                      makeText("مساحة ترفيهك، في مكان واحد", 22f, accentColor)
-                  )
-
-                  content.addView(
-                      makeText("اختر تطبيقاً للبدء", 17f, Color.LTGRAY)
-                  )
-
-                  content.addView(makeButton("عرض التطبيقات المثبتة") {
-                      showApps()
-                  })
-
-                  content.addView(makeButton("إعدادات التلفزيون") {
-                      showSettings()
-                  })
-
-                  content.addView(
-                      makeText("CINEMATIC TV  •  HOME", 13f, Color.GRAY)
-                  )
-              }
-
-              private fun showApps() {
-                  base("التطبيقات")
-
-                  content.addView(
-                      makeText("التطبيقات الموجودة على جهازك", 19f, accentColor)
-                  )
-
-                  val refresh = makeButton("تحديث قائمة التطبيقات") {
-                      showApps()
-                  }
-                  content.addView(refresh)
-
-                  val intent = Intent(Intent.ACTION_MAIN).apply {
-                      addCategory(Intent.CATEGORY_LAUNCHER)
-                  }
-
-                  val apps = packageManager
-                      .queryIntentActivities(intent, 0)
-                      .filter {
-                          it.activityInfo.packageName != packageName
-                      }
-                      .sortedBy {
-                          it.loadLabel(packageManager).toString()
-                      }
-
-                  if (apps.isEmpty()) {
-                      content.addView(
-                          makeText("لم يتم العثور على تطبيقات.", 17f, Color.WHITE)
+                  val bigClock = TextClock(this).apply {
+                      format24Hour = "HH:mm:ss"
+                      format12Hour = "hh:mm:ss a"
+                      setTextColor(Color.WHITE)
+                      textSize = 72f
+                      gravity = Gravity.CENTER
+                      layoutParams = FrameLayout.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT,
+                          ViewGroup.LayoutParams.MATCH_PARENT,
+                          Gravity.CENTER
                       )
                   }
+                  saverOverlay.addView(bigClock)
+                  overlayRoot.addView(saverOverlay)
 
-                  for (app in apps) {
-                      val label = app.loadLabel(packageManager).toString()
-                      val packageName = app.activityInfo.packageName
+                  setContentView(overlayRoot)
+                  loadInstalledApps()
+              }
 
-                      content.addView(
-                          makeButton("▶  $label") {
-                              val launch = packageManager
-                                  .getLaunchIntentForPackage(packageName)
-
-                              if (launch != null) {
-                                  startActivity(launch)
-                              } else {
-                                  Toast.makeText(
-                                      this,
-                                      "تعذر فتح التطبيق",
-                                      Toast.LENGTH_SHORT
-                                  ).show()
-                              }
-                          }
-                      )
+              private fun makeActionButton(label: String, onClick: () -> Unit): Button {
+                  return Button(this).apply {
+                      text = label
+                      setTextColor(Color.WHITE)
+                      setBackgroundResource(R.drawable.card_focus_bg)
+                      isFocusable = true
+                      isFocusableInTouchMode = true
+                      textSize = 13f
+                      val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                          marginEnd = 8
+                      }
+                      layoutParams = lp
+                      setOnClickListener { onClick() }
                   }
               }
 
-              private fun showSettings() {
-                  base("الإعدادات")
+              private fun toggleSaver(show: Boolean) {
+                  saverOverlay.visibility = if (show) View.VISIBLE else View.GONE
+                  if (show) saverOverlay.requestFocus()
+              }
 
-                  content.addView(
-                      makeText("إعدادات نظام التلفزيون", 19f, accentColor)
+              private fun loadInstalledApps() {
+                  val pm = packageManager
+                  val map = LinkedHashMap<String, AppEntry>()
+
+                  val intents = listOf(
+                      Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER),
+                      Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                   )
 
-                  content.addView(makeButton("فتح إعدادات Android") {
-                      try {
-                          startActivity(
-                              Intent(android.provider.Settings.ACTION_SETTINGS)
-                          )
-                      } catch (_: Exception) {
-                          Toast.makeText(
-                              this,
-                              "تعذر فتح الإعدادات",
-                              Toast.LENGTH_SHORT
-                          ).show()
+                  val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PackageManager.MATCH_ALL else 0
+
+                  for (intent in intents) {
+                      val list: List<ResolveInfo> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                          pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(flags.toLong()))
+                      } else {
+                          @Suppress("DEPRECATION")
+                          pm.queryIntentActivities(intent, flags)
                       }
-                  })
+                      for (info in list) {
+                          val pkg = info.activityInfo.packageName
+                          if (pkg == packageName) continue
+                          val label = info.loadLabel(pm)?.toString() ?: pkg
+                          val lower = (label + " " + pkg).lowercase()
+                          val isMusic = lower.contains("music") || lower.contains("spotify") || lower.contains("radio") || lower.contains("audio")
+                          map.putIfAbsent(pkg, AppEntry(label, pkg, info.loadIcon(pm), isMusic))
+                      }
+                  }
 
-                  content.addView(makeButton("العودة للرئيسية") {
-                      showHome()
-                  })
+                  allApps = map.values.sortedBy { it.label.lowercase() }
+                  showAllApps()
               }
-          }
-          EOF
 
-      - name: Build APK
-        run: |
-          gradle --no-daemon assembleDebug
+              private fun showAllApps() {
+                  sectionLabel.text = "التطبيقات المثبتة (${allApps.size})"
+                  currentList = allApps
+                  recyclerView.adapter = AppAdapter(currentList, largeText) { launchApp(it) }
+              }
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: cinematic-tv-launcher-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+              private fun showMusicOnly() {
+                  val music = allApps.filter { it.isMusic }
+                  sectionLabel.text = "الموسيقى (${music.size})"
+                  currentList = music
+                  recyclerView.adapter = AppAdapter(currentList, largeText) { launchApp(it) }
+              }
+
+              private fun filterApps(query: String) {
+                  val q = query.trim().lowercase()
+                  currentList = if (q.isEmpty()) allApps else allApps.filter { it.label.lowercase().contains(q) }
+                  sectionLabel.text = "نتائج البحث (${currentList.size})"
+                  recyclerView.adapter = AppAdapter(currentList, largeText) { launchApp(it) }
+              }
+
+              private fun launchApp(entry: AppEntry) {
+                  val pm = packageManager
+                  val intent = pm.getLeanbackLaunchIntentForPackage(entry.packageName)
+                      ?: pm.getLaunchIntentForPackage(entry.packageName)
+                  if (intent != null) {
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                      startActivity(intent)
+                  } else {
+                      Toast.makeText(this, "تعذر تشغيل ${entry.label}", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              private fun openGeminiOrWeb() {
+                  val intent = packageManager.getLaunchIntentForPackage("com.google.android.apps.gemini")
+                      ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://gemini.google.com"))
+                  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                  startActivity(intent)
+              }
+
+              private fun showStreamDialog() {
+                  val input = EditText(this).apply {
+                      hint = "رابط فيديو مباشر (MP4 / HLS)"
+                      setText(remoteFeed.firstOrNull()?.url ?: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4")
+                  }
+                  AlertDialog.Builder(this)
+                      .setTitle("المشغل المدمج")
+                      .setView(input)
+                      .setPositiveButton("تشغيل") { _, _ ->
+                          val url = input.text.toString().tr
