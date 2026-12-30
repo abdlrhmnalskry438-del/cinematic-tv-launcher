@@ -1,47 +1,128 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+package com.cinematic.tvlauncher
 
-    <uses-feature
-        android:name="android.software.leanback"
-        android:required="false" />
+import android.app.Activity
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.graphics.Color
+import android.graphics.Typeface
 
-    <uses-feature
-        android:name="android.hardware.touchscreen"
-        android:required="false" />
+class MainActivity : Activity() {
 
-    <uses-permission
-        android:name="android.permission.INTERNET" />
+    private val backgroundColor = Color.rgb(9, 12, 19)
+    private val accentColor = Color.rgb(201, 171, 126)
+    private val textColor = Color.WHITE
 
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE" />
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-        </intent>
-    </queries>
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 
-    <application
-        android:allowBackup="true"
-        android:label="Cinematic TV"
-        android:theme="@style/AppTheme"
-        android:supportsRtl="true">
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(48, 30, 48, 30)
+            setBackgroundColor(backgroundColor)
+        }
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:screenOrientation="landscape">
+        val title = TextView(this).apply {
+            text = "CINEMATIC"
+            textSize = 26f
+            setTextColor(accentColor)
+            typeface = Typeface.DEFAULT_BOLD
+        }
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
+        root.addView(title)
 
-        </activity>
+        val subtitle = TextView(this).apply {
+            text = "YOUR HOME. YOUR EXPERIENCE."
+            textSize = 13f
+            setTextColor(textColor)
+            setPadding(0, 18, 0, 30)
+        }
 
-    </application>
+        root.addView(subtitle)
 
-</manifest>
+        val appsTitle = TextView(this).apply {
+            text = "MY APPLICATIONS"
+            textSize = 18f
+            setTextColor(textColor)
+            typeface = Typeface.DEFAULT_BOLD
+        }
+
+        root.addView(appsTitle)
+
+        val apps = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 24, 0, 0)
+        }
+
+        val names = listOf(
+            "YouTube",
+            "Netflix",
+            "Settings",
+            "Browser"
+        )
+
+        names.forEach { name ->
+            val item = TextView(this).apply {
+                text = name
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(textColor)
+                setPadding(24, 24, 24, 24)
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setBackgroundColor(Color.rgb(30, 36, 48))
+
+                setOnFocusChangeListener { view, focused ->
+                    view.setBackgroundColor(
+                        if (focused) accentColor
+                        else Color.rgb(30, 36, 48)
+                    )
+
+                    setTextColor(
+                        if (focused) backgroundColor
+                        else textColor
+                    )
+                }
+
+                setOnClickListener {
+                    val intent = packageManager
+                        .getLaunchIntentForPackage(
+                            when (name) {
+                                "YouTube" -> "com.google.android.youtube.tv"
+                                "Netflix" -> "com.netflix.ninja"
+                                "Settings" -> "com.android.tv.settings"
+                                else -> "com.android.browser"
+                            }
+                        )
+
+                    if (intent != null) startActivity(intent)
+                }
+            }
+
+            apps.addView(
+                item,
+                LinearLayout.LayoutParams(
+                    180,
+                    100
+                ).apply {
+                    marginEnd = 16
+                }
+            )
+        }
+
+        root.addView(apps)
+
+        setContentView(root)
+        root.post {
+            root.getChildAt(2).requestFocus()
+        }
+    }
+}
