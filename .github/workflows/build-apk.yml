@@ -21,7 +21,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
 
-      - name: Scaffold Android TV Launcher project
+      - name: Scaffold Android TV Launcher Project
         run: |
           set -euo pipefail
           mkdir -p app/src/main/java/com/abdlrhmn/tvlauncher
@@ -30,18 +30,18 @@ jobs:
 
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
           }
           dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
           }
           rootProject.name = "CineTvLauncher"
           include(":app")
@@ -49,8 +49,8 @@ jobs:
 
           cat << 'EOF' > build.gradle.kts
           plugins {
-              id("com.android.application") version "8.5.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+            id("com.android.application") version "8.5.2" apply false
+            id("org.jetbrains.kotlin.android") version "1.9.24" apply false
           }
           EOF
 
@@ -62,21 +62,26 @@ jobs:
 
           cat << 'EOF' > app/build.gradle.kts
           plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
+            id("com.android.application")
+            id("org.jetbrains.kotlin.android")
           }
 
           android {
-              namespace = "com.abdlrhmn.tvlauncher"
-              compileSdk = 34
+            namespace = "com.abdlrhmn.tvlauncher"
+            compileSdk = 34
 
-              defaultConfig {
-                  applicationId = "com.abdlrhmn.tvlauncher"
-                  minSdk = 21
-                  targetSdk = 34
-                  version
-          ./gradlew assembleDebug
-        uses:actions/upload-artifact@v4
+            defaultConfig {
+              applicationId = "com.abdlrhmn.tvlauncher"
+              minSdk = 21
+              targetSdk = 34
+              versionCode = 1
+              versionName = "1.0"
+            }
+          }
+          EOF
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: cinematic-tv-launcher-debug
           path: app/build/outputs/apk/debug/*.apk
