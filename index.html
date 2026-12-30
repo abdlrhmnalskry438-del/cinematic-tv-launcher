@@ -1,1 +1,143 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>واجهة تلفاز Gemini</title>
+  <style>
+    :root {
+      --bg: #0C0F14;
+      --surface: rgba(24, 29, 38, 0.92);
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #F3F5F8;
+      --muted: #A8B0BE;
+      --accent: #4DA3FF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #1B2838, var(--bg) 60%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .gemini-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      margin-bottom: 24px;
+    }
+
+    .gemini-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .gemini-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    .card {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:focus,
+    button:hover,
+    .card:focus,
+    .card:hover {
+      border-color: var(--accent);
+      transform: scale(1.03);
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    #statusUI {
+      margin-top: 16px;
+      color: var(--muted);
+    }
+
+    #playerSection {
+      margin-top: 24px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 60vh;
+      border-radius: 14px;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <header class="gemini-bar">
+    <div class="gemini-title">واجهة تلفاز Gemini</div>
+    <div class="gemini-actions">
+      <button type="button" onclick="openApp('youtube')">يوتيوب</button>
+      <button type="button" onclick="openApp('netflix')">نتفليكس</button>
+      <button type="button" onclick="openApp('settings')">الإعدادات</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="cardsGrid"></section>
+    <div id="statusUI">جاهز</div>
+
+    <section id="playerSection">
+      <h2 id="playerTitle"></h2>
+      <video id="videoPlayer" controls></video>
+    </section>
+  </main>
+
+  <script>
+    const playerTitle = document.getElementById('playerTitle');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const statusUI = document.getElementById('statusUI');
+
+    function openApp(app) {
+      if (app === 'youtube') {
+        statusUI.textContent = 'جاري فتح يوتيوب...';
+        window.open('https://www.youtube.com', '_blank', 'noopener');
+      } else if (app === 'netflix') {
+        statusUI.textContent = 'جاري فتح نتفليكس...';
+        window.open('https://www.netflix.com', '_blank', 'noopener');
+      } else {
+        statusUI.textContent = 'الإعدادات: استخدم إعدادات جهازك أو متصفحك';
+      }
+    }
+
+    function openMovie(title, url) {
+      playerTitle.textContent = title;
+      videoPlayer.src = url;
+      videoPlayer.play().catch(() => {});
+      statusUI.textContent = 'نشغّل الآن: ' + title;
+    }
+  </script>
+</body>
+</html>
