@@ -75,8 +75,6 @@ jobs:
                   minSdk = 21
                   targetSdk = 34
                   version
-             
-          
           ./gradlew assembleDebug
 
       - name: Upload APK
