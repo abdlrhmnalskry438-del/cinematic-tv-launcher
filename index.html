@@ -1,1 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>واجهة تلفاز Gemini</title>
+  <style>
+    :root {
+      --bg: #0C0F14;
+      --surface: rgba(24, 29, 38, 0.92);
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #F3F5F8;
+      --muted: #A8B0BE;
+      --accent: #4DA3FF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #1B263B, var(--bg) 60%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .gemini-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      margin-bottom: 24px;
+    }
+
+    .gemini-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .gemini-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    .card {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:focus,
+    button:hover,
+    .card:focus,
+    .card:hover {
+      border-color: var(--accent);
+      transform: scale(1.03);
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .section {
+      margin-top: 28px;
+    }
+
+    .section h2 {
+      font-size: 1.2rem;
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+
+    .player-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .player-box.active {
+      display: block;
+    }
+
+    video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    #status {
+      margin-top: 22px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="gemini-bar">
+    <div class="gemini-title">واجهة تلفاز Gemini</div>
+    <div class="gemini-actions">
+      <button type="button" onclick="openApp('youtube')">يوتيوب</button>
+      <button type="button" onclick="openApp('netflix')">نتفليكس</button>
+      <button type="button" onclick="openApp('settings')">الإعدادات</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <h2>الأفلام</h2>
+      <div class="grid">
+        <button type="button" class="card" onclick="openMovie('فيلم 1', 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4')">فيلم 1</button>
+        <button type="button" class="card" onclick="openMovie('فيلم 2', 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4')">فيلم 2</button>
+      </div>
+    </section>
+
+    <section id="playerBox" class="player-box">
+      <div id="playerTitle" style="margin-bottom:10px;font-weight:700;"></div>
+      <video id="videoPlayer" controls playsinline></video>
+    </section>
+  </main>
+
+  <div id="status">جاهز</div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const playerBox = document.getElementById('playerBox');
+    const playerTitle = document.getElementById('playerTitle');
+    const videoPlayer = document.getElementById('videoPlayer');
+
+    function openApp(app) {
+      if (app === 'youtube') {
+        statusEl.textContent = 'جاري فتح يوتيوب...';
+        window.open('https://www.youtube.com', '_blank', 'noopener');
+      } else if (app === 'netflix') {
+        statusEl.textContent = 'جاري فتح نتفليكس...';
+        window.open('https://www.netflix.com', '_blank', 'noopener');
+      } else {
+        statusEl.textContent = 'الإعدادات: استخدم إعدادات جهازك أو متصفحك.';
+      }
+    }
+
+    function openMovie(title, url) {
+      playerTitle.textContent = title;
+      videoPlayer.src = url;
+      playerBox.classList.add('active');
+      videoPlayer.play().catch(() => {});
+      statusEl.textContent = 'تشغيل: ' + title;
+    }
+  </script>
+</body>
+</html>
 
